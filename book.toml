@@ -1,0 +1,39 @@
+[book]
+title = "MAS"
+authors = ["César San Juan Pastor"]
+language = "es"
+
+
+[output.html]
+
+[output.html.print]
+enable = true
+
+[output.epub]
+# Optional settings
+title = "MAS"
+author = "César San Juan Pastor"
+
+
+[output.pdf]
+# trying-times = 3
+# timeout = 600 
+landscape = false
+scale = 0.8
+paper-width = 8.27
+paper-height = 11.7
+margin-top = 0.3
+margin-bottom = 0.3
+margin-left = 0.2
+margin-right = 0.2
+
+
+#display-header-footer = true
+#print-background = true
+#page-ranges = ""
+#ignore-invalid-page-ranges = false
+#header-template = "<h3 style='font-size:8px; margin-left: 48%' class='title'></h3>"
+#footer-template = "<p style='font-size:10px; margin-left: 48%'><span class='pageNumber'></span> / <span class='totalPages'></span></p>"
+#prefer-css-page-size = true
+#generate-document-outline = false
+#generate-tagged-pdf = true
