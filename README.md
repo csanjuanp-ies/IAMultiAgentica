@@ -6,7 +6,7 @@ Este directorio contiene una serie de capítulos que forman un libro traducido s
 
 Estos apuntes son una **traducción y adaptación del libro**:
 
-**"Multi-Agent AI Engineering: Design, build, and operate AI systems that think and act as coordinated teams"**
+"Multi-Agent AI Engineering: Design, build, and operate AI systems that think and act as coordinated teams"
 
 - **Autores**: Dr. Xiao Ma y Dr. Chi Wang
 - **ISBN**: 180669087X
@@ -14,9 +14,11 @@ Estos apuntes son una **traducción y adaptación del libro**:
 
 ## Estructura del Contenido
 
-### [Capítulo 0: Introducción](Capitulo_00.md)
-### [Capítulo 1: Introducción a los Sistemas Multi-Agénticos](Capitulo_01.md)
-### [Capítulo 2: Principios de los Sistemas Multi-Agénticos](Capitulo_02.md)
+### [Capítulo 0: Introducción](./src/Capitulo_00.md)
+
+### [Capítulo 1: Introducción a los Sistemas Multi-Agénticos](./src/Capitulo_01.md)
+
+### [Capítulo 2: Principios de los Sistemas Multi-Agénticos](./src/Capitulo_02.md)
 
 ## Público Objetivo
 

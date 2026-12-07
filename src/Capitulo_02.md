@@ -22,7 +22,7 @@ La estructura de las tareas es la otra parte del problema. La coordinación da b
 
 ## Primer principio: Autonomía limitada
 
-La autonomía es muchas veces **mal interpretada**, en general significa "libertad paa hacer lo que tengas que hacer", en el diseño de MAS tiene un significado más parecido a: 
+La autonomía es muchas veces **mal interpretada**, en general significa "libertad paa hacer lo que tengas que hacer", en el diseño de MAS tiene un significado más parecido a:
 
 > **La capacidad de un agente de tomar decisiones dentro de un ámbito limitado, usando la información disponible, sujeto a la resolución del objetivo global actuando bajo el rol proporcionado**.
 
@@ -69,7 +69,7 @@ El contrato va más allá de la figura del asistente de investigación habitual:
 
 - **Función**: Proponente de experimentos.
 - **Objetivo**: diseñar experimentos que permitan distinguir entre hipótesis contrapuestas.
-- **Estado observable**: resúmenes de la bibliografía, resultados de experimentos anteriores, historial de debates del equipo. 
+- **Estado observable**: resúmenes de la bibliografía, resultados de experimentos anteriores, historial de debates del equipo.
 - **Ámbito de decisión**: proponer y llevar a cabo experimentos (hasta 10 por semana); escalar el asunto si se requiere una metodología novedosa o si el experimento afecta a sistemas físicos, biológicos, financieros o que impliquen sujetos humanos.
 - **Retroalimentación**: ¿estaban bien diseñados los experimentos propuestos? ¿Aclararon los resultados la hipótesis?
 
@@ -86,4 +86,3 @@ El alcance limitado se mantiene en ambos niveles de coordinación, lo que permit
 La fila superior, es la base a implementar, no el techo: la primera dimensión permite participar en el proceso, pero no elige entre especialistas en paralelo y un flujo de trabajo secuencial; esa decisión corresponde a la segunda dimensión.
 
 ## Segundo principio: Alineamiento colectivo
-
