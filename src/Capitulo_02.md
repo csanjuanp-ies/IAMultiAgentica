@@ -171,5 +171,48 @@ Las cinco familias de mecanismos forman parte de la capa de coordinación desde 
 3. Señal de fallo. Una salida intermedia de aspecto plausible se propaga hacia abajo y solo sale a la luz en la respuesta final visible para el usuario. Esa es la firma de fallo específica del fallo semántico silencioso, y es la que las métricas tradicionales no detectan.
 4. Primer diagnóstico: Recorrer la cadena de rastreo hacia atrás, desde el fallo detectado hasta el primer modelo desviado (tarea, par o el propio sistema), e inspeccione la familia de mecanismos asociada a ese modelo. Un fallo silencioso que llegó hasta el usuario lo hizo porque no existía un mecanismo asociado, estaba mal configurado o se basó en el mismo razonamiento que produjo el fallo.
 
-## Cuarto principio: Aprendizaje
+## Cuarto principio: Capacidad de aprendizaje
 
+Se podría definir como la capacidad del sistema de mejorar en una tarea una vez la haya desarrollado, actualizando lo que conoce y como se coordina a través de un bucle de retroalimentación que observa, evalúa uy verifica antes de que cada cambio llegue a producción.
+
+> Este principio es opcional.
+
+La cuestión en diseño es por tanto cuando la capacidad de adaptación esperada justifica la gestión extra y el riesgo de regresión.
+
+Un sistema se mejora solo em aquellas partes en donde hay información que aprender: en una memoria de escritura, y en un sistema de evaluación que permita obtener datos más precisos, en lugar de basarse en impresiones subjetivas.
+
+Este principio suele ser el primer en incorporar o revisar en la primera revisión del sistema: durante el despliegue no estamos construyendo el bucle, estamos creando el lugar en donde el bucle de retroalimentación tendrá lugar.
+
+El elemento que debe aprender es el sistema en sí, no el modelo, lo que se puede mejorar está alrededor del núcleo: la memoria de largo plazo para votar, los prompots y las herramientas de definición, el enrutado y los elementos de escalado, los protocolos de coordinación, las librerías de casos ya resueltos, etc.
+
+Los pasos del bucle son:
+
+1. **Observar**. Capturar las señales del comportamiento del sistema y el entorno.
+2. **Evaluar**. Comprobar si el sistema sigue cumpliendo sus objetivos.-
+3. **Evolucionar**. Actualizar algún componente para realinearse con los objetivos.
+4. **Verificar**. Comprobar que los cam,ios son seguros antes de llevar el sistema a desarrollo.
+
+En un MAS la verificación es obligatoria: no llevaremos a producción ningún cambio sin una evidencia de que mejora el rendimiento y no genera regresiones. Generalmente el mejor elemento para evaluarlo es un humano.
+
+![Bucle](./img/02/03_bucle.jpeg)
+
+La figura anterior muestra el bucle junto a los dos elementos que lo hacen posible: la parte de la que aprende y el substrato que debe existir antes del despliegue. La verificación nos proporcionará la información necesaria para lanzar a producción el sistema o desecharlo.
+
+> La capacidad de aprendizaje depende de la observabilidad y del bucle de evaluación, pero la frecuencia de ejecución de este bucle es dependiente del problema. La cadencia óptima de ejecución es la mayor tasa posible que haga mejorar pero los ajustes permanezcan estables.
+
+La cadencia fija las veces que se realizará el bucle de retroalimentación, pero hay otro problema a tratar es si un ciclo determinado dedica sus esfuerzos a cambiar o a mantenerse estable.
+
+Un SLO (objetivo de nivel servicio) es lo que el equipo se compromete a hacer, un SLI (indicador de nivel servicio) es la cantidad medida en relación con ese compromiso y el margen de error es cuánto error tolera el objetivo antes de que se incumpla. Una vez agotado el margen, el equipo deja de implementar cambios y centra sus esfuerzos en la fiabilidad.
+
+### Buenas prácticas
+
+Hay que ejecutar el bucle en una cadencia que esté documentada, verificaremos los cambios tanto con datos limpios y con un conjunto de datos de error. Los datos limpios (golden set) es una colección fija de entradas de los que conocemos las salidas correctas, un conjunto de control (adversarial set) es un conjunto de datos generados para intentar romper el sistema, así que también se detectará un cambio que, de repente, deja de cumplir los requisitos.
+
+1. Compromiso en el diseño. Define la cadencia, los disparadores de error, las líneas de referencias, los elementos que se pueden cambiar, el paso de verificación y el criterio de vuelta atrás para el primer despliegue.
+2. Señal de tiempo de ejecución. Comprueba la métrica de comportamiento principal y comparar los resultados de las pruebas piloto en los conjuntos de datos limpios y de error.
+3. Señal de fallo. Un cambio mejora la métrica principal mientras se degrada la seguridad, regresión o la evaluación adversaria.
+4. Primer diagnóstico: Identificar la versión exacta cambiando, comparar el comportamiento del entorno de prueba con el de producción, verificar si se ha completado la vuelta atrás, y añadir el caso fallido en el conjunto de regresión.
+
+## Quinto principio: Composibilidad modular
+
+Es la disciplina de mantener los agentes que forman el sistema poco acoplados.
