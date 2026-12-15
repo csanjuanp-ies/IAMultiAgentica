@@ -215,4 +215,42 @@ Hay que ejecutar el bucle en una cadencia que esté documentada, verificaremos l
 
 ## Quinto principio: Composibilidad modular
 
-Es la disciplina de mantener los agentes que forman el sistema poco acoplados.
+Es la disciplina de mantener los agentes que forman el sistema poco acoplados. O también de ser limpia, mínima, con interfaces explícitos, conocer exactamente lo que cada agente consume, produce y cuesta casi nada y no puede faltar en ningún MAS.
+
+La necesidad de aplicarla conlleva un coste real en términos de latencia y complejidad y se va añadiendo a medida que la composición se hace más amplia, más heterogénea o cambia con mayor frecuencia.
+
+### Por qué el acoplamiento entre agentes es más difícil de controlar que el acoplamiento entre servicios
+
+- Acoplamiento del comportamiento, no solo del interfaz. Los agentes está acoplados también por lo que hacen.
+- Substitución en directo. Los agentes son autónomos y pueden ejecutarse mientras que se modifican, por lo que actualizar o remplazar uno a demanda interfiere lo suficiente como para corromper a otros.
+- Contención de acoplamientos emergentes. Agentes fuertemente acoplados producen mal funcionamiento colectivo que no puede ser esperado por la especificación individual de cada uno de ellos: los patrones de coordinación y la compartición del estado interactúan de una forma que no se pueden encontrar de forma aislada.
+- contención del radio de explosión. Un agente modular falla en los límites de su interfaz, donde el error se puede detectar, El acoplamiento fuerte hace que el error pasa a través de la cadena de acciones.
+
+### El anti-patrón del sistema monolítico distribuido
+
+Uno de los fallos más comunes merece un nombre: **monolítico distribuido**. Es un sistema dividido de componentes estructurales separados pero cada uno de ellos retienen dependencias fuertes en tiempo de ejecución entre ellos como comportamientos sin documentar. Esta distribución proporciona una apariencia de composibilidad modular pero sigue introduciendo el mismo acoplamiento no deseado en la capa de comunicaciones.
+
+El síntoma: el cambio en un agente produce el fallo en varios de otros agentes. La causa: el interfaz existe en el papel, pero no se ha obligado en la programación.
+
+> La composibilidad modular no se asegura solo con la estructura, es necesario que los interfaces se implementen en el operativo.
+
+### Diseño de interfaces para agentes modulares
+
+Las características de un buen interfaz, reflejan un momento concreto de la vida de la interfaz, saben si el otro agente lo escribió un compañero de equipo o un desconocido.
+
+- Claro (al leerlo): documentado, sin ambigüedades, fácil de entender sin necesidad de ver la implementación.
+- Mínimo (al mantenerlo): muestra al exterior solo lo que es necesario, oculta los detalles internos.
+- Estable (al evolucionar): cambios pocos frecuentes, solo cuando son necesarios, y están versionados.
+- Observable (al implementarlo): todo lo que manda fuera del interfaz puede ser inspeccionado en producción.
+
+Una especificación completa cubre más que los tipos de datos para la comunicación. Nombra lo que el agente acepta y con qué restricciones, lo que devuelve y qué parte de lo que devuelve es estable entre ejecuciones y qué puede variar, y si falla especifica cómo falla, para que otros agentes sepan como reintentarlo, escalarlo o realizar una acción por defecto.
+
+### Buenas prácticas
+
+1. Compromiso en el diseño. Se documenta la entrada, salida, los errores y el el comportamiento antes de la implementación: se publica el coste y la latencia sobre todo el esquema; se muestran las rutas para los interfaces publicados, los cambios en las versiones y los test independientes de la implementación, incluidos los conjuntos de datos de prueba con los que las salidas deban permanecer estables a través de los cambios.
+2. Señal de tiempo de ejecución. Registramos cada llamada entre los agentes con la versión del interfaz en ambas partes; se comprueban las entradas rechazadas, las salidas mal formadas, y las infracciones de costes o latencia.
+3. Señal de fallo. Un agente de orden superior cambia el comportamiento o se desvía en sus límites de coste o latencia sin infringir su esquema. Un agente de orden inferior falla de forma silenciosa o utiliza más recursos de los asignados porque ambos se basaban en supuestos que el interfaz nunca prometió.
+4. Primer diagnóstico: Revisar el traspaso fallido para detectar suposiciones que no se hayan prometido en el interfaz.
+
+## Sexto principio: Seguridad y confianza por diseño
+
