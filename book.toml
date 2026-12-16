@@ -5,6 +5,7 @@ language = "es"
 
 
 [output.html]
+additional-css = ["custom.css"]
 
 [output.html.print]
 enable = true
