@@ -1,3 +1,24 @@
 div {
     text-align: justify;
 }
+
+ul {
+    list-style: none;
+    padding-left: 10;
+}
+
+ul li {
+    position: relative;
+    padding-left: 1.5em;
+    /* Espacio reservado para la flecha */
+}
+
+ul li::before {
+    content: "➤";
+    position: absolute;
+    left: 0;
+}
+
+ol {
+    padding-left: 10;
+}

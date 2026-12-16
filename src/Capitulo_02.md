@@ -316,7 +316,7 @@ La seguridad y la confianza se estructuran en diversas capas que deben diseñars
 1. Compromiso en el diseño. Escribir el modelo de amenazas, el ámbito de las herramientas al mínimo necesario, establecer fallos controlados para cada agente y comprobar la ruta del HITL.
 2. Señal de tiempo de ejecución. Registrar las llamadas a las herramientas con la identidad del agente y las credenciales de autorización, comprobar los traspasos de los límites de seguridad con etiquetas de procedencia, hacer auditorías de HITL, monitorizar los intentos de sobrepasar la capacidad de los límites incluso si se han bloqueado.
 3. Señal de fallo. La salida por cada herramienta utilizada, cada mensaje, o cada resultado delegado que cruza los límites de confianza y levanta un disparador de control en cada agente que lo reciba si no está dentro de su autoridad.
-4. Primer diagnóstico: Reconstruir la cadena de confianza de una salida no segura, chequear modelo de amnenazas, comprobar la ruta HITL y deshacer la ruta en orden.
+4. Primer diagnóstico: Reconstruir la cadena de confianza de una salida no segura, chequear modelo de amenazas, comprobar la ruta HITL y deshacer la ruta en orden.
 
 ## Séptimo principio: Observabilidad y evaluación
 
