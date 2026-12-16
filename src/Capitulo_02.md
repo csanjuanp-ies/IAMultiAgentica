@@ -320,3 +320,47 @@ La seguridad y la confianza se estructuran en diversas capas que deben diseñars
 
 ## Séptimo principio: Observabilidad y evaluación
 
+No se puede depurar lo que no se ve, tampoco evolucionar de forma segura si no podemos medir, ni creer en algo que no podemos auditar o mejorar al que no se puede evaluar. La observavilidad y evaluación deben diseñarse dentro de la propia arquitectura del agente desde el primer día.
+
+Los puntos ciegos en la producción son un caso habitual en el que conviene implantar medidas de control desde el principio y en un MAS es la mitad de la historia. La telemetría se utilizará a lo largo de toda la vida del proyecto y especialmente por los diseñadores del sistema.
+
+### Qué añade este principio
+
+Los logs, métricas y trazas son tipos de señales: las que el sistema en ejecución emite. Los cuatro requisitos que se indican a continuación, distribuidos en los tres niveles, se superponen a la señal sin procesar (ver imagen a continuación). Los dos primeros comparten la capa de observabilidad, los dos últimos cada uno tiene su propia capa:
+
+- Registros de decisión. Son logs estructurados de las entradas, acciones, llamadas a herramientas, salidas de las políticas, versión del modelo y del prompt, efectos, y la explicación de la decisión tomada por el operador humano si se ha requerido. Un operador puede entonces compararlo ocurrido con lo esperado.
+- Correlación entre-agentes. Una exigencia impuesta a la propia señal de rastreo: Seguir una tarea a través de los diferentes agentes y saltos entre servicios, reconstruir la ruta de ejecución grabada. Los contextos registrados deben sobrevivir a la ejecución asíncrona.
+- Detección del comportamiento emergente. Monitorizar el comportamiento colectivo que no se predice en el individual de cada agente. Estos patrones solo aparecen cuando se analizan juntos el comportamiento de varios agentes.
+- Evaluación del comportamiento. Se basa en mantener conjuntos estructurados sobre cuando el comportamiento observado satisface los objetivos esperados, restricciones y el presupuesto. La evaluación es lo que convierte los datos de **qué ha pasado** a **qué es aceptable**.
+
+### La pila para una observabilidad y evaluacion
+
+Cada una de las capas de la imagen siguiente captura un tipo de fallo, y cada capa superior se depende de que las inferiores hagan su trabajo de forma adecuada.
+
+![Capas](img/02/05_capas.jpeg)
+
+Los requerimientos de registro para un MAS van más allá de los tradicionales:
+
+- Cada entrada en el log debe llevar: la identificación del agente, el rol, el id de la petición, la decisión tomada, el estado usado, las herramientas llamadas y la salida producida.
+- Tener un esquema consistente entre agentes, la correlación entre agentes depende de que compartan un mismo esquema de registro.
+
+Los requerimientos para medir incluye además las siguientes dimensiones:
+
+- Sobrecarga en la coordinación.
+- Aumento de la latencia en la distribución entre agentes.
+- Alineamiento en los resultados colectivos.
+- Auditoría de las herramientas usadas
+
+Los requerimientos de trazabilidad deben abarcar los límites del agente y estar correlacionados con las interacciones asíncronas. Las trazas síncronas son insuficientes en este entorno.Una tarea dividida entre tres agentes, llamadas dos herramientas y un escalado a un humano debe ser reconstruible como único camino.
+
+Los requerimientos de evaluación deben definir el comportamiento de los test que convertirán los registros en decisiones: ejemplos correctos sobre el comportamiento esperado, ejemplos erróneos para comprobar la seguridad de los límites, demandas de regresión para los cambios en los prompts o herramientas, y límites presupuestarios para los costes y la latencia.
+
+### Buenas prácticas
+
+1. Compromiso en el diseño. Define los requerimientos de la observabilidad antes de programar, instrumentaliza cada punto de decisión, establece límites claros, realiza registros auditables y utilizables, define marcos de evaluación y conecta cada resultado con una puerta de salida.
+2. Señal de tiempo de ejecución. Usa un único esquema de logs entre todos los agentes, registra la sobrecarga de coordinación, la latencia entre los agentes, el alineamiento colectivo y el acceso a las herramientas. Se adopta un formato estándar similar a OpenTelemetry's GenAI.
+3. Señal de fallo. Un fallo en un MAS toma horas diagnosticar porque no hay registros que puedan identificar qué agente a generado la respuesta incorrecta de forma inmediata a partir de la salida generada.
+4. Primer diagnóstico: Obtener el historial de decisiones, correlacionar las peticiones entre todos los agentes, comparar el comportamiento con el conjunto de datos, conectar lo registrado con el principio que se ha violado.
+
+## Ejemplo
+
