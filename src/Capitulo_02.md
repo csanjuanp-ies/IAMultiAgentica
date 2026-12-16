@@ -254,3 +254,69 @@ Una especificación completa cubre más que los tipos de datos para la comunicac
 
 ## Sexto principio: Seguridad y confianza por diseño
 
+El riesgo principal de un MAS es una mala salida que viaja a través de la cadena de agentes y se convierte en la entrada de otro. Los errores se propagan a través de la cadena de comunicaciones, haciendo salir a la luz desalineamiento de agentes cuyas especificaciones locales no se ajusten al comportamiento global, y extender ese mal resultado a todo el sistema.
+
+### Referencia empírica
+
+Un MAS desplegado es vulnerable; haberlo diseñado con la seguridad y confianza en mente es imprescindible para poder empezar a confiar en sus resultados. De una análisis desde el punto de vista de la seguridad aparece un mecanismo: **Los fallos emergentes se deben a una desalineación entre las especificaciones globales y sus aproximaciones locales**. Los agentes individuales cumplen con las especificaciones locales propias mientras que el comportamiento global viola los requerimientos de seguridad, el seguimiento local no garantiza la seguridad global.
+
+### Mínimos permisos enm las herramientas de acceso
+
+Los agentes deben poder acceder al mínimo número de herramientas necesarias para su trabajo y en función del rol: tools, APIs e información necesaria.
+
+Los permisos en todo caso deberán:
+
+- Definir el ámbito de forma explícita durante la fase del diseño, no se heredarán del sistema de forma global.
+- Serán auditables durante la ejecución: debemos poder responder a la pregunta: "Qué herramienta ha sido llamada por qué agente, con qué argumentos y con qué autoridad"
+- Se revisarán cuando el rol del agente cambie.
+
+Cada agente debe actuar con una identidad única (NHI): será una credencial distinta que lo identifica unívocamente en el cualquier parte que involucre llamadas externas: APIs, herramientas, en lugar de usar identificadores prestados de sesiones, de usuarios o de cuentas compartidas. Esta identificación (NHI) permite la auditoría durante la ejecución.
+
+### Ámbito de verdad inter-agente
+
+Los agentes no deben crear en las salidas de otros agentes de forma implícita, en concreto de aquellas acciones irreversibles o de alto impacto. La "verdad" debe restringirse a un ámbito:
+
+- La salida verificada, firmada y de fuentes conocidas se tratará como una fuente de alta confiabilidad.
+- Salidas de APIs externas, entradas del usuario, o de agentes desconocidos será tratada como "desconfiable", por lo que se tendrá que validar y limpiar antes de usarla.
+- El nivel de confianza debe estar programado dentro de la lógica de decisión del agente, no se debe asumir de la identidad de la fuente.
+
+> Una buena defensa es tratar todas las entradas, independientemente de la fuente, como insegura por defecto, y limpiar y validar antes de usarla.
+
+### contención del radio de la onda expansiva
+
+Hay que diseñar teniendo en mente que un solo agente comprometido o que funcione mal no debe afectar al sistema entero.
+
+- Ejecución de herramientas en entornos protegidos (sandboxed). Los agentes no deben afectar al estado compartido fuera de su propio ámbito de actuación.
+- Puertas de confirmación: Las acciones irreversibles requieren intervención humana o la aprobación de un orquestador antes de realizarla.
+- Límites de capacidad. Imponer límites estrictos en lo que cualquier agente puede hacer independientemente de las instrucciones.
+- Vuelta atrás y recuperación. Definir antes del despliegue del sistema cómo se puede deshacer una acción de una agente si se detecta un fallo o error.
+
+> Delegación de la confianza no es creen en ella
+
+### Diseñar teniendo en cuenta el escalado a uh humano (HITL)
+
+El escalado a un humano (HITL: Human-in-the-loop) se debe abordar desde el diseño del sistema, se debe comprobar y definir las rutas que llevarán a él. Para que el HITL sea realmente un mecanismo de defensa más que un deseeo, se deben establecer los siguientes parámetros en el sistema de forma explícita:
+
+- **Disparadores**. Qué condiciones requieren de la intervención HITL.
+- **Receptores**. Quién recibe la escalada.
+- **Flujo de aprobación**. Qué hace el humano para aprobar la solicitud, qué pasa si no se responde en un tiempo adecuado.
+- **Observabilidad y evaluación**. Cada evento de escalado debe ser registrado, las decisiones tomadas serán muestreadas y evaluadas para comprobar la calidad del sistema a lo largo de la vida útil.
+
+Definir una ruta de activación para el HITL es necesario pero no suficiente, debe soporta la desvinculación:
+
+- Se requiere que el revisor haga una revisión estructurada de forma racional y no solo dar un clic para aceptar.
+- Registrar de forma aleatoria algunas revisiones de escalado para detectar que el anterior punto no se hace antes de que sea una costumbre.
+
+![Escalado](img/02/04_escalado.jpeg)
+
+### Buenas prácticas
+
+La seguridad y la confianza se estructuran en diversas capas que deben diseñarse antes del despliegue y auditarse.
+
+1. Compromiso en el diseño. Escribir el modelo de amenazas, el ámbito de las herramientas al mínimo necesario, establecer fallos controlados para cada agente y comprobar la ruta del HITL.
+2. Señal de tiempo de ejecución. Registrar las llamadas a las herramientas con la identidad del agente y las credenciales de autorización, comprobar los traspasos de los límites de seguridad con etiquetas de procedencia, hacer auditorías de HITL, monitorizar los intentos de sobrepasar la capacidad de los límites incluso si se han bloqueado.
+3. Señal de fallo. La salida por cada herramienta utilizada, cada mensaje, o cada resultado delegado que cruza los límites de confianza y levanta un disparador de control en cada agente que lo reciba si no está dentro de su autoridad.
+4. Primer diagnóstico: Reconstruir la cadena de confianza de una salida no segura, chequear modelo de amnenazas, comprobar la ruta HITL y deshacer la ruta en orden.
+
+## Séptimo principio: Observabilidad y evaluación
+
