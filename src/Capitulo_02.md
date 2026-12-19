@@ -362,5 +362,55 @@ Los requerimientos de evaluación deben definir el comportamiento de los test qu
 3. Señal de fallo. Un fallo en un MAS toma horas diagnosticar porque no hay registros que puedan identificar qué agente a generado la respuesta incorrecta de forma inmediata a partir de la salida generada.
 4. Primer diagnóstico: Obtener el historial de decisiones, correlacionar las peticiones entre todos los agentes, comparar el comportamiento con el conjunto de datos, conectar lo registrado con el principio que se ha violado.
 
-## Ejemplo
+## Principios tensionados
 
+No se puede maximizar los siete principios.
+
+- Autonomía vs alineamiento colectivo. Mayor autonomía hace que los agentes actúen más rápidamente pero pueden divergir de los objetivos globales. Mas mecanismos de alineación dará resultados más concisos pero impondrán una sobrecarga en la coordinación.
+- Resiliencia vs aprendizaje. Un sistema que siempre vuelve a un estado seguro nunca acumulará evidencias de los casos extremos. Un sistema que experimenta un aprendizaje muy agresivo puede no converger nunca. Una posible adaptación es verificar: hacer test de adaptación antes de desplegar, usar los datos históricos de falos cojo conjunto de datos de entrenamiento.
+- Composibilidad vs rendimiento. Lo que se está sopesando aquí es el mecanismo de aplicación, no la claridad de la interfaz en sí misma. Las interfaces estables, que se imponen mediante el intercambio de mensajes, introducen una sobrecarga de serialización, mayor latencia y complejidad mientras que una integración más estricta a través de llamadas directas y estados compartidos es más rápido perro más frágil y  poco escalable.
+- Seguridad y verdad vs capacidad. Cda restricción de seguridad imponen límites a lo que los agentes pueden hacer. El principio de menos permisos posibles, las puertas de aprobación, hacen el sistema más lento, Los sistemas de sandboxing previenen efectos secundarios, incluidos los que pueden ser beneficiosos. El equilibro entre estos principios depende del problema que estemos desarrollando.
+- Observabilidad y evaluación vs privacidad. Una mayor telemetría y elementos de evaluación expone datos sensibles: entradas de usuarios, razonamiento interno, lógica de negocio. La solución no es sencilla, nos debemos guiar por el principio de mínima cantidad de datos, límites de retención, controles de acceso y deferentes técnicas de privacidad.
+- Aprendizaje vs estabilidad. Al adaptación frecuente produce riesgo de oscilación de de comportamiento colectivo impredecible, mientras los agentes se adaptan unos a otros, pueden provocar oscilaciones bruscas. Adaptaciones más lentas pueden provocar una desviación de los riesgos: el sistema se queda rezagado respecto a los cambios del entorno hasta el punto de que ya no cumple los objetivos. Es también un ajuste dependientes del problema.
+
+La cuestión en el diseño no es tanto si se van a implementar los siete principios, si no cuales son los compromisos a los que vamos a llegar entre ellos en la implementación en mi problema.
+
+## Checklist de diagnóstico
+
+ Las siguientes preguntas conforman la lista de comprobación para la revisión de la arquitectura de este capítulo. Si alguna respuesta es «no lo hemos pensado», el sistema no está listo.
+
+1. Autonomía limitada: ¿Están claras las responsabilidades de los agentes? ¿Puede cada agente tomar decisiones de forma independiente dentro de su función, objetivo, estado observable y ámbito de decisión definidos? ¿Están documentados los criterios de escalado y los destinatarios?
+2. Alineación colectiva: ¿Pueden los agentes producir resultados globalmente coherentes sin necesidad de sincronización global? ¿Cuál es el protocolo de coordinación? ¿Qué ocurre cuando los agentes discrepan? ¿Qué propiedad (consistencia, capacidad de respuesta o tolerancia a fallos) se ha sacrificado a cambio de la topología, y está documentada esa compensación?
+3. Resiliencia: ¿Qué hace cada agente cuando falla o recibe una entrada inesperada? ¿Están definidos, probados y son observables los comportamientos de reserva? ¿Se han establecido umbrales de corte para cada dependencia de los agentes?
+4. Capacidad de aprendizaje: ¿Puede el sistema detectar desviaciones y ajustarse? ¿Es la cadencia del bucle de retroalimentación adecuada para el dominio? ¿Se ha diseñado y probado la fase de verificación antes de la implementación?
+5. Componibilidad modular: ¿Se puede actualizar o sustituir cualquier agente sin modificar los demás? ¿Están documentados, versionados y se aplican operativamente los contratos de interfaz? ¿Se ha evitado el antipatrón del monolito distribuido?
+6. Seguridad y confianza: ¿Hemos definido el modelo de amenazas? ¿Todos los accesos a las herramientas se rigen por el principio del privilegio mínimo? ¿Se controlan las acciones irreversibles? ¿Son explícitos la procedencia y los límites de confianza? ¿Podemos detectar y contener a un agente que se comporte de forma anómala dentro de un radio de impacto delimitado?
+7. Observabilidad y evaluación: ¿Podemos reconstruir la decisión de cualquier agente a partir de sus trazas? ¿Podemos correlacionar una tarea entre todos los agentes que la han gestionado? ¿Podemos detectar comportamientos emergentes a nivel del sistema que no predice la especificación de ningún agente individual? ¿Podemos evaluar si el comportamiento fue correcto, seguro, eficiente y si supuso una mejora con respecto a la versión anterior?
+
+## Resumen de los siete principios en un sistema 
+
+| Principio | compromiso en fase de diseño en el sistema de asistentes de investigación |
+| --- | --- |
+|Autonomía limitada|@cada agente (investigador, verificador de datos, sintetizador) cuenta con un contrato documentado de cinco componentes; el investigador consulta hasta 50 fuentes por fragmento de pregunta; el sintetizador publica un resumen solo si cada afirmación fundamental se remite a una cita verificada y, en caso contrario, remite el borrador para su revisión humana.|
+|Alineación colectiva|proceso secuencial investigador → verificador de hechos → sintetizador con esquemas tipificados de afirmaciones y citas en cada etapa; el sintetizador tiene prohibido introducir afirmaciones que no haya aportado el investigador, y cuando las fuentes se contradicen, el verificador de hechos arbitra y el sintetizador pone de manifiesto el desacuerdo en lugar de promediarlo.|
+|Resiliencia|Disyuntor por herramienta de recuperación (se activa tras 5 tiempos de espera en 60 segundos, con un tiempo de espera de 60 segundos); el verificador de hechos valida semánticamente los resultados del investigador, por lo que una afirmación que no se resuelva en ningún documento activo se rechaza desde el principio; cuando el investigador devuelve pruebas incompletas, el sintetizador espera a que el coordinador proporcione un sustituto en lugar de sintetizar sobre una base insuficiente.|
+|Capacidad de aprendizaje|cadencia de evaluación semanal con la fidelidad de las citas como métrica principal; activación de la alerta de desviación cuando las afirmaciones sin fundamento superan el 10 %; el paso de verificación «canarios» aplica cada cambio en la consulta de recuperación o en el sintetizador al 5 % del tráfico durante 48 horas antes de su implementación.|
+|Componibilidad modular|los tres agentes cuentan con contratos de interfaz versionados; el motor de búsqueda del investigador puede cambiarse de BM25 a representaciones densas, o el modelo sintetizador puede actualizarse, sin afectar a los demás, siempre que la actualización preserve el comportamiento del que depende el verificador de datos.|
+|Seguridad y confianza|modelo de amenazas redactado antes de la implementación; acceso a las herramientas limitado según el rol (los investigadores tienen acceso de solo lectura al índice, el verificador de hechos tiene acceso de solo lectura al almacén de citas y el sintetizador tiene acceso de solo escritura al espacio de trabajo de borradores y no puede enviar el informe por sí mismo); todo el contenido recuperado se trata como no fiable y se depura antes de llegar a la solicitud del sintetizador; Control de HITL cuando un informe vaya a publicarse externamente o cuando una afirmación de gran repercusión mencione a una persona concreta; el alcance de la repercusión se limita a un informe por tarea.|
+|Observabilidad y evaluación|el historial de decisiones por tarea se correlaciona mediante el ID de la tarea entre el investigador, el verificador de hechos y el sintetizador; cada afirmación citada incluye la identidad del investigador y el URI de la fuente de la que procede; las evaluaciones semanales de fidelidad, actualidad e inyección adversaria actúan como controles de lanzamiento.|
+
+## Elementos mínimos a revisar durante el diseño
+
+La lista de comprobación de diagnóstico anterior es demasiado larga para escribirla en una servilleta. La siguiente tabla corresponde a la primera revisión: las preguntas que hay que responder antes de que merezca la pena revisar un diseño en profundidad, cada una de las cuales remite a la parte de este capítulo en la que se desarrolla.
+
+| # | Pregunta de primera lectura | ¿En qué parte de este capítulo se desarrolla esto? |
+| --- | --- | --- |
+|1| ¿Qué debe producir el sistema y qué se considera un fallo?|Principio 1: Autonomía limitada, el contrato de cinco componentes|
+|2|¿Es realmente necesario contar con más de un agente? Aplica la prueba de los cuatro criterios del capítulo 1; si ninguno de los cuatro se cumple, detente aquí.|Principios en conflicto, la decisión de compensación elaborada|
+|3|¿Qué puede decidir cada agente por sí solo y qué debe remitir a un nivel superior?|Principio 1: Autonomía limitada; pregunta n.º 1 de la lista de verificación|
+|4|¿Qué implica cada traspaso de responsabilidad y a quién pertenece el resultado?|Principio 2: Alineación colectiva y Principio 5: Composibilidad modular; preguntas n.º 2 y 5 de la lista de verificación 
+5|¿Dónde puede fallar y se detecta ese fallo?|Principio 3: Resiliencia; pregunta n.º 3 de la lista de verificación|
+|6|¿Cómo sabrás que funciona antes de confiar en él?|Principio 7: Observabilidad y evaluación; pregunta 7 de la lista de verificación|
+|7|¿Cuál es la estructura mínima que aporta valor y qué sería lo primero que eliminarías?|Principios en tensión y preguntas operativas de las Tablas: La revisión del diseño mínimo viable y dónde se desarrolla cada pregunta
+
+Responder a la tabla anterior es una conversación de 20 minutos, realizar el checklist es una revisión de diseño. Hay que hacer la primera antes de programar la segunda.
