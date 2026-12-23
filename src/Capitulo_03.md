@@ -145,3 +145,51 @@ Esta cinco abstracciones generan una pila que añade reglas para la ejecución. 
 
 ## Introducción a AG2
 
+Cada Framework da una forma cada capa y tiene que vivir con esa elección. AG2 usa texto no estructurado para los mensajes, un sistema conversacional para la organización con diferentes formas de elegir al siguiente agente, un modelo de decisión / ejecución para las llamadas a herramientas, un sistema de historia conversacional por defecto, y las clase ConversableAgent con dos especializaciones para la capa de agentes.
+
+El código de este libro instala y usa el paquete **autogen**, que implementa la clase ConversableAgent clásica, mantenido en su propio repositorio (ag2ai/ag2-classic) en modo de mantenimiento con resolución de errores críticos solo. Trataremos cada trozo de código que se muestre como la forma de programar en agosto de 2026, esto puede haber cambiado, por lo que se recomienda comprobar la documentación.
+
+Elegimos AG2 por:
+
+- El paradigma conversacional se alinea bien con los principios.
+- Una organización flexible. Soporta varios patrones de organización (chat de dos agentes, grupo de chat con selección, flujos secuenciales, conversaciones anidadas)
+- Abstracciones claras en los agentes. Se definen a través de un rol, un conjunto de herramientas (capacidades) y configuraciones para el LLM subyacente.
+- Extensibilidad. Se permite varios tipos de agentes propios, políticas de selección del siguiente agente configurable e integración con sistemas externos.
+- Una comunidad activa y un gran ecosistema.
+
+### Conceptos principales en AG2
+
+- **Agentes**. Cada agente es un instancia de ConversableAgent, una entidad que manda mensajes, los recibe y genera réplicas. Tiene dos subtipos
+    - AssistantAgent. Configurada con un sistema de mensajes y un LLM, diseñado para generar respuestas y ejecutar herramientas.
+    - UserProxyAgent. Actúa como sustituto de un usuario humano, capaz de ejecutar código, proporcionar entradas similares a las dados por respuestas humanas o se puede auto-responder según su configuración.
+  
+  Un agente ipo UserProxyAgent con **human_input_mode="ALWAYS"** es comporta como un HITL. Si la configuración es **human_input_mode="NEVER"** y la ejecución activada es un ejecutar autónomo.
+- **Mensajes** - Historia acumulativa. Se crea una lista tipo chat con los mensajes (role, contenido, metadata) a la que cada participante puede añadir los mensajes.
+- **Herramientas**. División decisión/ejecución. Los agentes tiene herramientas, funciones desarrolladas bajo Python. El agente que decide ejecutar la llamada puede ser distinto del que acabe ejecutándola.
+- **Memoria**. Por defecto usa un estilo conversacional, es la historia de la conversación en sí misma, es persistente o guardada entre sesiones pero se tendrá que añadir de forma explícita mediante una herramienta de recuperación, un almacén externo vectorial o una política de eliminación de mensajes propia.
+- **Organización**. Patrones conversacionales.
+    - Chat de dos agentes. Dos agentes intercambian mensajes hasta la finalización. Se implementa en flujos de tarea - respuesta, generación de código y revisión y procesos de pregunta - respuesta.
+    - Chat grupal. Una política de selección del siguiente agente determinará el turno de palabra: round-robin, aleatoria, donde el modelo elige el siguiente agente a hablar o cada agente elige el siguiente de forma explícita.
+    - Chat secuencial. La salida de un agente es la entrada del siguiente.
+    - Agente anidado. Un agente puede inicializar una sub-conversación con otros agentes como parte de la respuesta que está generando. Esto facilita estructuras jerárquicas.
+
+## Síntesis
+
+Los marcos son vehículos para los principios, y el vehículo adecuado depende del destino al que se quiera llegar. Los siete principios del capítulo 2 son el «qué»; las cinco abstracciones que se presentan aquí (agentes, mensajes, herramientas, memoria y orquestación) son el «cómo». Cada marco de trabajo establece una correspondencia entre el «qué» y el «cómo» a su manera, con concesiones que reflejan las suposiciones de sus creadores sobre cómo deberían ser los sistemas multiagente.
+
+La pila de abstracción funciona más como una brújula que como una especificación. Cuando aparezca un nuevo marco de trabajo, pregúntate: ¿cómo define los agentes? ¿Cómo enruta los mensajes? ¿Qué modelo de integración de herramientas asume? ¿Cómo gestiona el estado? ¿Cómo orquesta la ejecución? Esas cinco preguntas ponen de manifiesto las opiniones del marco, sus limitaciones y los tipos de problemas para los que se diseñó, y permanecen constantes a medida que evolucionan las API. 
+
+Con la pila en la mano, los marcos líderes se interpretan como apuestas en cuatro ejes: la forma de cálculo (conversación, grafo explícito, equipos basados en roles, cadenas de traspaso, bucles impulsados por herramientas, generación de código, canalizaciones SOP), postura de seguridad (barreras de seguridad por defecto, concesión de capacidades por herramienta o responsabilidad del ingeniero), superficie de observabilidad (rastreo integrado, acoplado al ecosistema o solo externo) y acoplamiento al ecosistema (ecosistemas de modelos y herramientas «pegajosos» frente a los agnósticos respecto al modelo). El capítulo 10 analiza en profundidad cada uno de los marcos de trabajo líderes a lo largo de estos ejes, con análisis detallados por marco, tablas de comparación multidimensionales, una guía para la toma de decisiones de selección y los errores comunes en la evaluación; aquí nos limitamos a nombrar los ejes para que el lector disponga de una perspectiva antes de la revisión.
+
+El error recurrente a la hora de seleccionar un marco de trabajo consiste en considerarlo como la arquitectura en lugar de como el vehículo de implementación. La estrategia se enmarca en los principios (modelo de coordinación, límites de autonomía, arquitectura de memoria; capítulo 2) y en los patrones (flujos de trabajo secuenciales, debate y reflexión, descomposición de tareas; capítulo 6), con el marco de trabajo como capa subyacente. La pila de abstracción reduce el riesgo de migración, pero abandonar un marco de trabajo puede seguir requiriendo la conversión de puntos de control, adaptadores de esquema de herramientas, cambios en la semántica de los reintentos, migración de memoria, re-asignación de trazas y nuevas pruebas operativas, no solo una nueva sintaxis.
+
+### Checklist de portabilidad
+
+ La reversibilidad que se defiende en "El coste de elegir mal" se consigue mediante prácticas concretas, no con meras intenciones. Utiliza la siguiente lista de comprobación antes de comprometerte con un marco de trabajo y hay que revisarla cada vez que se inicie una conversación sobre migración.
+
+- Contratos de tareas independientes del marco: ¿Se pueden definir las entradas y salidas de cada paso del agente en tipos de datos simples (diccionarios, clases de datos, modelos Pydantic) sin importar el marco? Si el contrato del agente se define únicamente en tipos específicos del marco, la migración implicará reescribir esas interfaces, no solo cambiar el ejecutor.
+- Conjunto de pruebas de evaluación externo: ¿Tus pruebas de evaluación están vinculadas a las salidas del agente o dependen de aspectos internos del marco (por ejemplo, acceder directamente al objeto del historial de conversaciones)? Un conjunto de pruebas que comprueba las salidas y mantiene opaco el estado interno sobrevive a un cambio de marco; uno que analiza el estado del marco, no.
+- Trazas portátiles: ¿Se emiten tus trazas en un formato abierto (spans de OpenTelemetry, JSON estructurado) a un exportador que no sea específico del marco? Las trazas encerradas en un formato propietario (o disponibles únicamente a través de un panel de control acoplado al marco) se convierten en un obstáculo para la migración cuando la pila de observabilidad debe cambiar junto con el marco. El tratamiento del rastreo en el capítulo 12 aborda en detalle la integración con OTel.
+- Límites del adaptador: ¿Existe una capa delgada de adaptador entre tu lógica de negocio y el ejecutor del agente del marco? Un único archivo (o módulo) que traduzca las llamadas del dominio en llamadas del marco hace que la unión sea visible y limita el alcance de un cambio en el marco a ese único límite.
+
+Para terminar señalar un precaución a tener: la selección del Framework no va a reparar una distribución monolítica. Una buena elección hace que la estructura correcta aparezca, pero no proporciona dicha estructura.
