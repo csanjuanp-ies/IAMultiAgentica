@@ -83,7 +83,7 @@ La fase de observar necesita un contexto completo y relevante. La fase de actual
 
   El *block de notas privado* permite al modelo razonar de forma libre y solo mostrar al usuario una respuesta concisa.
 - React (Reasoning + Acting) Razonar y actuar. Intercala rel razonamiento con la acción. El agente alterna: primer razona qué hacer y a continuación lo hace, observa el resultado y razona de nuevo sobre el resultado para decidir la siguiente acción, y así hasta cumplir objetivos. Esta estrategia es buena para tareas muy dependientes de herramientas y en la que cada observación cambia lo que el agente debe hacer a continuación. Un log de esta herramienta puede parecerse a algo como:
-  > Pensamiento: Necesito encontrar la cotización de la empresa ACME corp   
+  > Pensamiento: Necesito encontrar la cotización de la empresa ACME corp
   Acción: search_web("cotización de ACME Corp")  
   Observación: ACME Corp cotiza a $142.50 con un alza de 3.2% hoy  
   Pensamiento: Ahora necesito comparar ese resultado con los beneficios del tercer trimestre  
@@ -329,11 +329,11 @@ class AgentMemory:
         self.facts: dict[str, dict] = {}
         self.archived_batches: list[list[dict]] = []
 
-    def add_message(self, mesage: dict):
+    def add_message(self, message: dict):
         self.messages.append(message)
         self._compact_if_needed()
 
-    def store_fact(self, key: str, value:str, source: ster):
+    def store_fact(self, key: str, value:str, source: str):
         self.facts[key] = {"value": value, "source": source}
 
     def get_context(self, system_prompt: str) -> list[dict]:
