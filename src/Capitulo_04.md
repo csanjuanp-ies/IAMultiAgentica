@@ -109,7 +109,7 @@ A continuación un ejemplo de código para una estrategia ReAct.
 
 ```python
 def react_loop(client, model, system_prompt, user_goal, tool_schemas, execue_tool, max_steps=10) -> str:
-   messages = [
+    messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_goal}
     ]
@@ -117,7 +117,7 @@ def react_loop(client, model, system_prompt, user_goal, tool_schemas, execue_too
     for step in range(max_steps):
         response = client.chat_completion.create(
             model=model,
-            messages=messages
+            messages=messages,
             tools=tool_schemas
         )
 
