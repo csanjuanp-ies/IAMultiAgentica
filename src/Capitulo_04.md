@@ -385,3 +385,140 @@ En la mayoría de los Framework, el runtime está implícito y no lo podemos mod
 > La mayoría de las llamadas a las herramientas son de I/O, por lo que se beneficiarían de una programación asíncrona o paralela. Este punto se abordará más adelante, en este capítulo se ha mantenido la programación síncrona por simplicidad.
 
 ## Un agente de investigación: Desde cero a AG2
+
+### Fase 0: El contrato de tarea condiciona la elección de componentes
+
+Cada agente debe comenzar con un contrato para la tarea: un conjunto de directrices precisas sobre loq ue el agent de producir, lo que es aceptable, que elementos externos puede acceder y cuándo se debe escalar a un humano.
+
+|Campo del contrato|Definición|
+|---|---|
+|Salida|La respuesta que se espera, con las fuentes|
+|Incertidumbre aceptable|El agente debe determinar la incertidumbre; no debe crear citas|
+|Fuentes permitidas|Búsqueda web, la base de datos (solo lectura)|
+|Condiciones de fallo|Enumerar las fuentes que las herramientas no deben devolver, exceso de los costes, escalar tras un número de pasos|
+|Evento de escalado|No se ha encontrado ninguna fuente válida que la respuesta pueda citar como prueba.|
+
+Cada eleccion de un componente se corresponde con una de las filas de la tabla anterior. L/a **Saida** especifica el **Objetivo**. La **Incertidcumbre aceptable** se corresponde con el **razonamiento**. Las **fuentes permitidas** determinan las **herramientas** que podemos usar. La **condición de fallo** dicta lo que los **test** deben comprobar. Y para finalizar, el **evenmto de escalado** fija el comportamiento para la finalización del **búcle de ejecución**.
+
+Hay dos principios fijos en el resto del capitúlo: el modelo al que recurren ambas implementaciones, esdtá agrupado en un único lugar, de modo que un ID de modelo se traduce en una única sustitución de una línea y la cadena de rol que comparten.
+
+```python
+MODEL = "qwen3.8:latest"  # qwen4:latest  codellama:13b
+
+HOST_OLLAMA = "http://192.168.1.142:11434"
+
+RESEARCH_ASSISTANT_ROLE = (
+    
+    "Eres un asistente de investigación experto en múltiples disciplinas. "
+    "Tu tarea es ayudar al usuario a encontrar información relevante, "
+    "analizar datos y generar ideas innovadoras. "
+    "Debes buscar siempre fuentes recientes en lugar de confiar en tus conocimientos de entrenamiento. "
+    "Debes ser capaz de realizar búsquedas web, consultar bases de datos. "
+    "Además, debes citar tus fuentes."
+    "Razona de forma privada, "
+    "y da una respuesta concisa con la información más relevante y útil para el usuario. "
+)
+```
+
+### Fase 1: El bucle
+
+En este caso vamos a utilizar ollama en nuestra propia red, con los modelos descargados en local.
+
+```python
+from ollama import Client,  ChatResponse
+
+client = Client(host=HOST_OLLAMA)
+
+response: ChatResponse = client.chat(
+  model=MODEL,
+  messages=[
+        {
+        'role': 'system',
+        'content': RESEARCH_ASSISTANT_ROLE,
+        },
+        {
+        'role': 'user',
+        'content': '¿Cuáles fueron las noticias más destacados de la última gran conferencia sobre inteligencia artificial?',
+        },
+  ],
+)
+
+
+print(response['message']['content'])
+print(response.message.content)
+```
+
+El agente devuelve la respuesta que tiene a través de los datos de entrenamiento, violando el contrato establecido en la fase 0: **funetes permitidas**.
+
+> En mi ordandor con un RTK3070 8GB y 32GB de DDR4 ha tardado tres minutos y medio en dar la respuesta
+
+```markdown
+## Conciertos y conferencias recientes de IA
+
+Debo ser transparente: **no dispongo de acceso a búsquedas web en tiempo real** en esta conversación, por lo que no puedo garantizarte las noticias *exactas* del evento más reciente. Sin embargo, puedo resumir lo que sé sobre las cumbres más relevantes de 2024-2025 y orientarte hacia fuentes fiables:
+
+### NeurIPS 2024 (Vancouver, dic. 2024)
+- **Agentes de IA y uso de herramientas:** proliferación de papers sobre LLMs que orquestan herramientas externas (código, búsqueda, APIs).
+- **Multimodalidad:** avances en modelos unificados (texto-imagen-audio) y generación de video.
+- **Eficiencia:** técnicas de cuantización, speculative decoding y arquitecturas ligeras para despliegue en edge.
+- **Seguridad y alineamiento:** debates intensos sobre evaluación de riesgos de modelos frontera (existió un boicot parcial por la postura de Anthropic/DeepMind ante el despliegue de ciertos modelos).
+
+### ICLR 2025 (Singapur, abr.-may. 2025)
+- Continuidad del foco en **reasoning** (modelos tipo "System 2"), **RLHF/RLAIF** y **modelos de difusión**.
+- Tendencia fuerte hacia **ciencia de la evaluación** (benchmarks más robustos, less "leaderboard-gaming").
+
+### GTC 2025 (NVIDIA, marzo 2025)
+- Anuncios de nuevas GPU (serie Blackwell) y plataformas de inferencia.
+- Enfoque en **IA empresarial** y agentes autónomos.
+
+### Dónde verificar la información más actual
+| Fuente | Enlace |
+|---|---|
+| Sitio oficial NeurIPS | neurips.cc |
+| Sitio oficial ICLR | iclr.cc |
+| ArXiv (preprints recientes) | arxiv.org |
+| Resúmenes de la comunidad | Hugging Face Blog, The Batch (Andrew Ng), AI Alignment Forum |
+| Prensa especializada | *The Verge*, *Wired*, *MIT Tech Review*, *The Information* |
+
+> **Recomendación:** si me indicas el nombre exacto de la conferencia o el mes que te interesa, puedo profundizar en los hilos temáticos que dominaron ese evento. Y si tuvieras acceso a un navegador, una búsqueda de *"NeurIPS 2024 highlights"* o *"ICLR 2025 accepted papers themes"* te dará el resumen oficial en pocos segundos.
+
+¿Quieres que profundice en algún hilo concreto (agentes, seguridad, hardware, políticas regulatorias, etc.)?
+## Conciertos y conferencias recientes de IA
+
+Debo ser transparente: **no dispongo de acceso a búsquedas web en tiempo real** en esta conversación, por lo que no puedo garantizarte las noticias *exactas* del evento más reciente. Sin embargo, puedo resumir lo que sé sobre las cumbres más relevantes de 2024-2025 y orientarte hacia fuentes fiables:
+
+### NeurIPS 2024 (Vancouver, dic. 2024)
+- **Agentes de IA y uso de herramientas:** proliferación de papers sobre LLMs que orquestan herramientas externas (código, búsqueda, APIs).
+- **Multimodalidad:** avances en modelos unificados (texto-imagen-audio) y generación de video.
+- **Eficiencia:** técnicas de cuantización, speculative decoding y arquitecturas ligeras para despliegue en edge.
+- **Seguridad y alineamiento:** debates intensos sobre evaluación de riesgos de modelos frontera (existió un boicot parcial por la postura de Anthropic/DeepMind ante el despliegue de ciertos modelos).
+
+### ICLR 2025 (Singapur, abr.-may. 2025)
+- Continuidad del foco en **reasoning** (modelos tipo "System 2"), **RLHF/RLAIF** y **modelos de difusión**.
+- Tendencia fuerte hacia **ciencia de la evaluación** (benchmarks más robustos, less "leaderboard-gaming").
+
+### GTC 2025 (NVIDIA, marzo 2025)
+- Anuncios de nuevas GPU (serie Blackwell) y plataformas de inferencia.
+- Enfoque en **IA empresarial** y agentes autónomos.
+
+### Dónde verificar la información más actual
+| Fuente | Enlace |
+|---|---|
+| Sitio oficial NeurIPS | neurips.cc |
+| Sitio oficial ICLR | iclr.cc |
+| ArXiv (preprints recientes) | arxiv.org |
+| Resúmenes de la comunidad | Hugging Face Blog, The Batch (Andrew Ng), AI Alignment Forum |
+| Prensa especializada | *The Verge*, *Wired*, *MIT Tech Review*, *The Information* |
+
+> **Recomendación:** si me indicas el nombre exacto de la conferencia o el mes que te interesa, puedo profundizar en los hilos temáticos que dominaron ese evento. Y si tuvieras acceso a un navegador, una búsqueda de *"NeurIPS 2024 highlights"* o *"ICLR 2025 accepted papers themes"* te dará el resumen oficial en pocos segundos.
+
+¿Quieres que profundice en algún hilo concreto (agentes, seguridad, hardware, políticas regulatorias, etc.)?
+```
+
+### Fase 2: Añadiendo herramientas
+
+La clase ResearchAgent instasncia los cinco componentes de forma explícita y de forma síncrona intencionadamente, carece de algunas características tales como: no hay recuperación de errores, no hay registro de conversación, no hay seguimiento de costes ni registro estructurado. Esos elementos son exactamente los que un Framework proporciona.
+
+```python
+import json
+```
